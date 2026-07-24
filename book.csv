@@ -1,0 +1,235 @@
+# ==========================================
+# TASK 2: EXPLORATORY DATA ANALYSIS (EDA)
+# ==========================================
+
+# Import Required Libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# ------------------------------------------
+# Step 1: Load Dataset
+# ------------------------------------------
+df = pd.read_csv("books.csv")
+
+print("="*60)
+print("BOOKS DATASET")
+print("="*60)
+
+# Display first 5 rows
+print("\nFirst 5 Records:")
+print(df.head())
+
+# ------------------------------------------
+# Step 2: Meaningful Questions
+# ------------------------------------------
+print("\n" + "="*60)
+print("MEANINGFUL QUESTIONS")
+print("="*60)
+
+questions = [
+    "1. How many books are available in the dataset?",
+    "2. What is the average price of books?",
+    "3. Which rating appears most frequently?",
+    "4. Which book has the highest price?",
+    "5. Which book has the lowest price?",
+    "6. Are all books available in stock?",
+    "7. Are there any missing values?",
+    "8. Are there duplicate records?",
+    "9. Is there any relationship between Price and Rating?",
+    "10. Are there any outliers in book prices?"
+]
+
+for q in questions:
+    print(q)
+
+# ------------------------------------------
+# Step 3: Explore Dataset Structure
+# ------------------------------------------
+print("\n" + "="*60)
+print("DATASET STRUCTURE")
+print("="*60)
+
+print("\nShape of Dataset:")
+print(df.shape)
+
+print("\nColumn Names:")
+print(df.columns)
+
+print("\nData Types:")
+print(df.dtypes)
+
+print("\nDataset Information:")
+print(df.info())
+
+# ------------------------------------------
+# Step 4: Data Cleaning
+# ------------------------------------------
+print("\n" + "="*60)
+print("DATA CLEANING")
+print("="*60)
+
+# Remove £ symbol and convert Price into float
+df['Price'] = df['Price'].str.extract(r'(\d+\.\d+)').astype(float)
+print("\nPrice column converted to Float successfully.")
+
+# ------------------------------------------
+# Step 5: Statistical Summary
+# ------------------------------------------
+print("\n" + "="*60)
+print("STATISTICAL SUMMARY")
+print("="*60)
+
+print(df.describe())
+
+# ------------------------------------------
+# Step 6: Missing Values
+# ------------------------------------------
+print("\n" + "="*60)
+print("MISSING VALUES")
+print("="*60)
+
+print(df.isnull().sum())
+
+# ------------------------------------------
+# Step 7: Duplicate Values
+# ------------------------------------------
+print("\n" + "="*60)
+print("DUPLICATE RECORDS")
+print("="*60)
+
+print("Duplicate Rows:", df.duplicated().sum())
+
+# ------------------------------------------
+# Step 8: Trends and Patterns
+# ------------------------------------------
+print("\n" + "="*60)
+print("TRENDS AND PATTERNS")
+print("="*60)
+
+print("\nTotal Books:", len(df))
+
+print("\nAverage Price:")
+print(df['Price'].mean())
+
+print("\nMaximum Price:")
+print(df['Price'].max())
+
+print("\nMinimum Price:")
+print(df['Price'].min())
+
+print("\nMost Expensive Book:")
+print(df[df['Price'] == df['Price'].max()])
+
+print("\nCheapest Book:")
+print(df[df['Price'] == df['Price'].min()])
+
+print("\nBook Ratings:")
+print(df['Rating'].value_counts())
+
+print("\nAvailability:")
+print(df['Availability'].value_counts())
+
+# ------------------------------------------
+# Step 9: Hypothesis Testing
+# ------------------------------------------
+print("\n" + "="*60)
+print("HYPOTHESIS TEST")
+print("="*60)
+
+print("Hypothesis:")
+print("Higher priced books have better ratings.")
+
+rating_map = {
+    'One':1,
+    'Two':2,
+    'Three':3,
+    'Four':4,
+    'Five':5
+}
+
+df['Rating_Number'] = df['Rating'].map(rating_map)
+
+print("\nCorrelation between Price and Rating:")
+
+print(df[['Price','Rating_Number']].corr())
+
+# ------------------------------------------
+# Step 10: Detect Outliers
+# ------------------------------------------
+print("\n" + "="*60)
+print("OUTLIERS")
+print("="*60)
+
+Q1 = df['Price'].quantile(0.25)
+Q3 = df['Price'].quantile(0.75)
+IQR = Q3 - Q1
+
+lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR
+
+outliers = df[(df['Price'] < lower) | (df['Price'] > upper)]
+
+print("Number of Outliers:", len(outliers))
+print(outliers)
+
+# ------------------------------------------
+# Step 11: Visualizations
+# ------------------------------------------
+
+# Rating Distribution
+plt.figure(figsize=(6,4))
+df['Rating'].value_counts().plot(kind='bar')
+plt.title("Book Ratings")
+plt.xlabel("Rating")
+plt.ylabel("Count")
+plt.show()
+
+# Price Distribution
+plt.figure(figsize=(6,4))
+plt.hist(df['Price'], bins=10)
+plt.title("Price Distribution")
+plt.xlabel("Price")
+plt.ylabel("Number of Books")
+plt.show()
+
+# Price Box Plot
+plt.figure(figsize=(6,4))
+plt.boxplot(df['Price'])
+plt.title("Book Price Box Plot")
+plt.show()
+
+# Availability Pie Chart
+plt.figure(figsize=(6,6))
+df['Availability'].value_counts().plot(
+    kind='pie',
+    autopct='%1.1f%%'
+)
+plt.ylabel("")
+plt.title("Availability")
+plt.show()
+
+# ------------------------------------------
+# Step 12: Final Findings
+# ------------------------------------------
+print("\n" + "="*60)
+print("FINAL FINDINGS")
+print("="*60)
+
+print("1. Total Books:", len(df))
+print("2. Missing Values:", df.isnull().sum().sum())
+print("3. Duplicate Records:", df.duplicated().sum())
+print("4. Average Price:", round(df['Price'].mean(),2))
+print("5. Highest Price:", df['Price'].max())
+print("6. Lowest Price:", df['Price'].min())
+print("7. Most Common Rating:", df['Rating'].mode()[0])
+print("8. Availability Status:")
+print(df['Availability'].value_counts())
+
+print("\nEDA Completed Successfully!")
+
+# ------------------------------------------
+# Step 13: Save Cleaned Dataset
+# ------------------------------------------
+df.to_csv("books_cleaned.csv", index=False)
+
+print("\nCleaned Dataset saved as books_cleaned.csv")
